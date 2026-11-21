@@ -1057,14 +1057,14 @@ namespace
             {
                 { "add",  HandleFollowerAdd,  100601 /* SEC_GAMEMASTER -> RBAC */, Console::No },
                 { "mask", HandleFollowerMask, 100602 /* SEC_GAMEMASTER -> RBAC */, Console::No },
-                { "list", HandleFollowerList, SEC_PLAYER,     Console::No },
+                { "list", HandleFollowerList, 100655,     Console::No },
             };
             static ChatCommandTable missions =
             {
                 { "reload", HandleReload, 100603 /* SEC_ADMINISTRATOR -> RBAC */, Console::Yes },
                 { "finish", HandleFinish, 100604 /* SEC_GAMEMASTER -> RBAC */,    Console::No },
             };
-            static ChatCommandTable root = { { "follower", follower }, { "missions", missions } };
+            static ChatCommandTable root = { { "temucraft follower", follower }, { "temucraft missions", missions } };
             return root;
         }
 

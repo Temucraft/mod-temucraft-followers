@@ -18,11 +18,11 @@
  * Companions have their own level (companion_* columns of mod_temucraft_follower), earned from kills while they are out; each level makes
  * them a little stronger. Their strength also follows your level and the follower's quality and item level.
  *
- * Follower dungeons: in a 5-player dungeon, .companion party fills the free places of your group with followers that
+ * Follower dungeons: in a 5-player dungeon, .temucraft companion party fills the free places of your group with followers that
  * have the follower-dungeon bit (16): a tank if nobody in the group tanks, a healer if nobody heals, damage for the
- * rest. They stay for that dungeon only (leaving it, logging out or .companion party dismiss sends them back).
+ * rest. They stay for that dungeon only (leaving it, logging out or .temucraft companion party dismiss sends them back).
  *
- * Commands: .companion list | summon <follower #> | dismiss | role <tank|healer|damage> | party [dismiss]
+ * Commands: .temucraft companion list | summon <follower #> | dismiss | role <tank|healer|damage> | party [dismiss]
  * Text comes from module_string (module "mod-temucraft-companions"), with English built in as a fallback.
  */
 #include "Chat.h"
@@ -320,7 +320,7 @@ namespace
     {
         uint32 owner = player->GetGUID().GetCounter();
         QueryResult r = CharacterDatabase.Query("SELECT template_id, activity_mask, state, item_level, quality, companion_level, companion_xp, companion_role FROM mod_temucraft_follower WHERE owner = {} AND id = {}", owner, followerId);
-        if (!r) { if (tell) ChatHandler(player->GetSession()).SendSysMessage(Text(player, S_NOT_FOUND, "You have no follower with that number (see .companion list).")); return false; }
+        if (!r) { if (tell) ChatHandler(player->GetSession()).SendSysMessage(Text(player, S_NOT_FOUND, "You have no follower with that number (see .temucraft companion list).")); return false; }
         Field* f = r->Fetch();
         if (f[2].Get<uint8>() == STATE_ON_MISSION) { if (tell) ChatHandler(player->GetSession()).SendSysMessage(Text(player, S_ON_MISSION, "That follower is away on a mission.")); return false; }
         Dismiss(player, false);
@@ -533,13 +533,13 @@ namespace
         {
             static ChatCommandTable sub =
             {
-                { "list",    HandleList,    SEC_PLAYER, Console::No },
-                { "summon",  HandleSummon,  SEC_PLAYER, Console::No },
-                { "dismiss", HandleDismiss, SEC_PLAYER, Console::No },
-                { "role",    HandleRole,    SEC_PLAYER, Console::No },
-                { "party",   HandleParty,   SEC_PLAYER, Console::No },
+                { "list",    HandleList,    100650, Console::No },
+                { "summon",  HandleSummon,  100651, Console::No },
+                { "dismiss", HandleDismiss, 100652, Console::No },
+                { "role",    HandleRole,    100653, Console::No },
+                { "party",   HandleParty,   100654, Console::No },
             };
-            static ChatCommandTable root = { { "companion", sub } };
+            static ChatCommandTable root = { { "temucraft companion", sub } };
             return root;
         }
 

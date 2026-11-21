@@ -105,7 +105,7 @@ Temucraft.MissionTable.WebOrders = 1
 ########################################
 #
 #    Temucraft.Companions.Enable
-#        Description: Mission-table followers can walk and fight with you (.companion).
+#        Description: Mission-table followers can walk and fight with you (.temucraft companion).
 #        Default:     1
 
 Temucraft.Companions.Enable = 1
@@ -155,7 +155,7 @@ Temucraft.Companions.ExpeditionPhase = 2
 #
 #    Temucraft.Companions.FollowerDungeons
 #    Temucraft.Companions.FollowerDungeons.PartySize
-#        Description: In a 5-player dungeon, .companion party (or Fill party in the window) fills the free places of
+#        Description: In a 5-player dungeon, .temucraft companion party (or Fill party in the window) fills the free places of
 #                     your group up to PartySize with idle followers that have the follower-dungeon bit (16): a tank
 #                     if nobody in the group tanks, a healer if nobody heals, damage for the rest. They leave with
 #                     the dungeon.

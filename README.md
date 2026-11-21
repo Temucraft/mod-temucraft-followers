@@ -12,7 +12,7 @@ two old folders out of `modules/` and put this one in.
 
 ## Follower dungeons
 
-In a 5-player dungeon (not an expedition), `.companion party` or **Fill party** on the window's Companion tab fills
+In a 5-player dungeon (not an expedition), `.temucraft companion party` or **Fill party** on the window's Companion tab fills
 the free places of your group up to `Temucraft.Companions.FollowerDungeons.PartySize` (5):
 
 - a **tank** if nobody in the group plays a tank spec (and your own companion isn't tanking),
@@ -21,7 +21,7 @@ the free places of your group up to `Temucraft.Companions.FollowerDungeons.Party
 
 Only idle followers with the follower-dungeon bit (16 in their activity mask) come, best first (quality, item level,
 companion level). They fight with the companion AI in their role, stay for that dungeon only and go back to the roster
-when you leave it, log out, or use `.companion party dismiss` / **Send party back**.
+when you leave it, log out, or use `.temucraft companion party dismiss` / **Send party back**.
 
 ## Mission table
 
@@ -120,12 +120,12 @@ it is earned:
 | 4 | only from a GM | | |
 
 Activity mask bits: 1 missions, 2 dungeons, 4 expeditions, 8 raids, 16 follower dungeons, 32 world quests. Each owned
-follower keeps its own copy, which a GM can change (`.follower mask`).
+follower keeps its own copy, which a GM can change (`.temucraft follower mask`).
 
 The module comes with 13 followers (3 starting ones, 10 to hand out, one of them Legendary) and 30 missions from
 level 1 to 20: the 22 first ones, a one-time story mission (23), and one each of exploration, training and
 logistics plus four profession missions (24-30). They reward gold, Dream Shards, Abyss Crystals, Frozen Orbs, Runed
-Orbs, Emblems and trade goods. Change or add rows freely and use `.missions reload`.
+Orbs, Emblems and trade goods. Change or add rows freely and use `.temucraft missions reload`.
 
 Mission template columns added in part 2 (`temucraft_mission_table_v2_garrison.sql`, all with defaults so old rows
 keep working): `base_chance` (50), `threat_weights` (''), `environment` (0), `enemy_race` (0), `cooldown` (0, in
@@ -170,11 +170,11 @@ characters, otherwise at their next login (`Temucraft.MissionTable.WebOrders`).
 
 | Command | Who | What |
 |---|---|---|
-| `.follower list` | everyone | your followers |
-| `.follower add <template>` | GM | give the selected player a follower |
-| `.follower mask <follower> <mask>` | GM | change an owned follower's activity mask |
-| `.missions finish` | GM | finish the selected player's running missions now |
-| `.missions reload` | admin | reload the follower and mission templates |
+| `.temucraft follower list` | everyone | your followers |
+| `.temucraft follower add <template>` | GM | give the selected player a follower |
+| `.temucraft follower mask <follower> <mask>` | GM | change an owned follower's activity mask |
+| `.temucraft missions finish` | GM | finish the selected player's running missions now |
+| `.temucraft missions reload` | admin | reload the follower and mission templates |
 
 ### Install
 
@@ -221,11 +221,11 @@ One of your mission table followers walks with you and fights in its role.
 
 Each follower can only take the roles in its `roles` bitmask (set in the follower
 template: 1 tank, 2 healer, 4 damage; e.g. 2 = only a healer, 3 = healer or tank, 7 = any). It starts in the first
-one it has; `.companion role tank|healer|damage` switches between the ones it can do (and is remembered).
+one it has; `.temucraft companion role tank|healer|damage` switches between the ones it can do (and is remembered).
 
 ### Where it may come
 
-The follower's **activity mask** (set per follower in the follower template, changeable with `.follower mask`):
+The follower's **activity mask** (set per follower in the follower template, changeable with `.temucraft follower mask`):
 2 dungeons, 8 raids, 32 the open world (world quests). 4 expeditions and 16 follower dungeons are for those features.
 Never in battlegrounds or arenas, and never while the follower is away on a mission. If you go somewhere it may not
 come, it waits and comes back on the next map that allows it.
@@ -240,10 +240,10 @@ follower's quality and item level, and the companion's own level. Companions lev
 
 | Command | What |
 |---|---|
-| `.companion list` | your followers, the roles each can take, and their companion level |
-| `.companion summon <#>` | bring follower # with you |
-| `.companion dismiss` | send it back |
-| `.companion role <tank\|healer\|damage>` | change its role |
+| `.temucraft companion list` | your followers, the roles each can take, and their companion level |
+| `.temucraft companion summon <#>` | bring follower # with you |
+| `.temucraft companion dismiss` | send it back |
+| `.temucraft companion role <tank\|healer\|damage>` | change its role |
 
 A companion that was out when you logged off comes back when you log in.
 

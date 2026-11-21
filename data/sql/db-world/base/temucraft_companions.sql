@@ -21,7 +21,7 @@ INSERT INTO `module_string` (`module`, `id`, `string`) VALUES
 ('mod-temucraft-companions', 1, 'Companions are turned off.'),
 ('mod-temucraft-companions', 2, 'You have no followers yet - visit a mission table.'),
 ('mod-temucraft-companions', 3, '#{} {} ({}), companion level {}{}'),
-('mod-temucraft-companions', 4, 'You have no follower with that number (see .companion list).'),
+('mod-temucraft-companions', 4, 'You have no follower with that number (see .temucraft companion list).'),
 ('mod-temucraft-companions', 5, 'That follower is away on a mission.'),
 ('mod-temucraft-companions', 6, 'That follower can''t come with you here.'),
 ('mod-temucraft-companions', 7, '{} joins you (companion level {}).'),
