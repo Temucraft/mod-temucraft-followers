@@ -54,7 +54,6 @@ using namespace Acore::ChatCommands;
 namespace
 {
     constexpr char const* MODULE = "mod-temucraft-companions";
-    constexpr uint32 NPC_BODY_TANK = 608810, NPC_BODY_HEALER = 608811, NPC_BODY_DAMAGE = 608812;
     constexpr uint32 SPELL_TAUNT = 355, SPELL_FLASH_HEAL = 48071, SPELL_RENEW = 48068;
     enum Role : uint8 { ROLE_TANK = 0, ROLE_HEALER = 1, ROLE_DAMAGE = 2 };
     enum Mask : uint32 { ACT_DUNGEONS = 2, ACT_EXPEDITIONS = 4, ACT_RAIDS = 8, ACT_FOLLOWER_DUNGEONS = 16, ACT_WORLD = 32 };
@@ -72,6 +71,10 @@ namespace
         bool followerDungeons = true;
         uint32 maxLevel = 30, xpPerLevel = 500, expeditionPhase = 2, partySize = 5;
         float healthTank = 3.0f, healthOther = 1.5f, damageTank = 0.8f, damageHealer = 0.5f, damageDamage = 1.4f, perLevel = 0.03f;
+        uint32 bodyTank = 608810, bodyHealer = 608811, bodyDamage = 608812;
+        float healBelow = 85.0f, bigHealBelow = 50.0f, healRange = 40.0f, tauntRange = 30.0f, leashRange = 70.0f;
+        int32 healInterval = 2500, tauntInterval = 2000;
+        uint32 xpBoss = 100, xpElite = 20, xpNormal = 5, xpLevelGap = 10;
     } cfg;
 
     struct Template { uint32 creatureEntry = 0; std::string name; uint8 roles = 4; };
@@ -106,6 +109,20 @@ namespace
         cfg.perLevel = sConfigMgr->GetOption<float>("Temucraft.Companions.PerCompanionLevel", 0.03f);
         cfg.expeditionPhase = sConfigMgr->GetOption<uint32>("Temucraft.Companions.ExpeditionPhase", 2);
         cfg.followerDungeons = sConfigMgr->GetOption<bool>("Temucraft.Companions.FollowerDungeons", true);
+        cfg.bodyTank = sConfigMgr->GetOption<uint32>("Temucraft.Companions.TankCreature", 608810);
+        cfg.bodyHealer = sConfigMgr->GetOption<uint32>("Temucraft.Companions.HealerCreature", 608811);
+        cfg.bodyDamage = sConfigMgr->GetOption<uint32>("Temucraft.Companions.DamageCreature", 608812);
+        cfg.healBelow = sConfigMgr->GetOption<float>("Temucraft.Companions.Healer.HealBelow", 85.0f);
+        cfg.bigHealBelow = sConfigMgr->GetOption<float>("Temucraft.Companions.Healer.FlashHealBelow", 50.0f);
+        cfg.healRange = sConfigMgr->GetOption<float>("Temucraft.Companions.Healer.Range", 40.0f);
+        cfg.healInterval = sConfigMgr->GetOption<int32>("Temucraft.Companions.Healer.Interval", 2500);
+        cfg.tauntRange = sConfigMgr->GetOption<float>("Temucraft.Companions.Tank.TauntRange", 30.0f);
+        cfg.tauntInterval = sConfigMgr->GetOption<int32>("Temucraft.Companions.Tank.TauntInterval", 2000);
+        cfg.leashRange = sConfigMgr->GetOption<float>("Temucraft.Companions.LeashRange", 70.0f);
+        cfg.xpBoss = sConfigMgr->GetOption<uint32>("Temucraft.Companions.Xp.Boss", 100);
+        cfg.xpElite = sConfigMgr->GetOption<uint32>("Temucraft.Companions.Xp.Elite", 20);
+        cfg.xpNormal = sConfigMgr->GetOption<uint32>("Temucraft.Companions.Xp.Normal", 5);
+        cfg.xpLevelGap = sConfigMgr->GetOption<uint32>("Temucraft.Companions.Xp.LevelGap", 10);
         cfg.partySize = std::clamp<uint32>(sConfigMgr->GetOption<uint32>("Temucraft.Companions.FollowerDungeons.PartySize", 5), 2, 5);
     }
     void LoadTemplates()
@@ -171,8 +188,8 @@ namespace
 
         Unit* MostHurt(Player* p)
         {
-            Unit* best = nullptr; float pct = 85.0f;
-            auto consider = [&](Unit* u) { if (u && u->IsAlive() && me->IsWithinDistInMap(u, 40.0f) && u->GetHealthPct() < pct) { pct = u->GetHealthPct(); best = u; } };
+            Unit* best = nullptr; float pct = cfg.healBelow;
+            auto consider = [&](Unit* u) { if (u && u->IsAlive() && me->IsWithinDistInMap(u, cfg.healRange) && u->GetHealthPct() < pct) { pct = u->GetHealthPct(); best = u; } };
             consider(me); consider(p);
             if (Group* g = p->GetGroup())
                 for (GroupReference* ref = g->GetFirstMember(); ref; ref = ref->next())
@@ -198,14 +215,14 @@ namespace
                 }
             }
             if (!p->IsAlive()) { if (me->IsInCombat()) EnterEvadeMode(); Follow(p); return; }
-            if (me->GetDistance(p) > 70.0f) { me->NearTeleportTo(p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(), p->GetOrientation()); return; }
+            if (me->GetDistance(p) > cfg.leashRange) { me->NearTeleportTo(p->GetPositionX(), p->GetPositionY(), p->GetPositionZ(), p->GetOrientation()); return; }
 
             if (role == ROLE_HEALER && (healTimer -= diff) <= 0)
             {
-                healTimer = 2500;
+                healTimer = cfg.healInterval;
                 if (Unit* hurt = MostHurt(p))
                 {
-                    me->CastSpell(hurt, hurt->GetHealthPct() < 50.0f ? SPELL_FLASH_HEAL : SPELL_RENEW, true);
+                    me->CastSpell(hurt, hurt->GetHealthPct() < cfg.bigHealBelow ? SPELL_FLASH_HEAL : SPELL_RENEW, true);
                     return;
                 }
             }
@@ -224,13 +241,13 @@ namespace
 
             if (role == ROLE_TANK && (tauntTimer -= diff) <= 0)
             {
-                tauntTimer = 2000;
+                tauntTimer = cfg.tauntInterval;
                 // pull whatever is hitting the owner or a group member
                 Unit* loose = p->getAttackerForHelper();
                 if (Group* g = p->GetGroup())
                     for (GroupReference* ref = g->GetFirstMember(); ref && !loose; ref = ref->next())
                         if (Player* m = ref->GetSource()) loose = m->getAttackerForHelper();
-                if (loose && loose->GetVictim() != me && me->IsValidAttackTarget(loose) && me->IsWithinDistInMap(loose, 30.0f))
+                if (loose && loose->GetVictim() != me && me->IsValidAttackTarget(loose) && me->IsWithinDistInMap(loose, cfg.tauntRange))
                     me->CastSpell(loose, SPELL_TAUNT, true);
             }
             DoMeleeAttackIfReady();
@@ -281,7 +298,7 @@ namespace
         }
         Template const& t = templates[o.tmpl];
         uint32 entry = t.creatureEntry && sObjectMgr->GetCreatureTemplate(t.creatureEntry) ? t.creatureEntry
-            : o.role == ROLE_TANK ? NPC_BODY_TANK : o.role == ROLE_HEALER ? NPC_BODY_HEALER : NPC_BODY_DAMAGE;
+            : o.role == ROLE_TANK ? cfg.bodyTank : o.role == ROLE_HEALER ? cfg.bodyHealer : cfg.bodyDamage;
         Position pos = player->GetNearPosition(2.0f, float(M_PI) / 2);
         TempSummon* c = player->SummonCreature(entry, pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), player->GetOrientation(), TEMPSUMMON_MANUAL_DESPAWN);
         if (!c) return false;
@@ -492,10 +509,10 @@ namespace
         void OnPlayerCreatureKill(Player* player, Creature* killed) override
         {
             auto it = active.find(player->GetGUID().GetCounter());
-            if (it == active.end() || !killed || killed->GetLevel() + 10 < player->GetLevel()) return;
+            if (it == active.end() || !killed || killed->GetLevel() + cfg.xpLevelGap < player->GetLevel()) return;
             Out& o = it->second;
             if (o.companionLevel >= cfg.maxLevel) return;
-            o.xp += killed->isWorldBoss() || killed->IsDungeonBoss() ? 100 : killed->isElite() ? 20 : 5;
+            o.xp += killed->isWorldBoss() || killed->IsDungeonBoss() ? cfg.xpBoss : killed->isElite() ? cfg.xpElite : cfg.xpNormal;
             bool up = false;
             while (o.companionLevel < cfg.maxLevel && o.xp >= cfg.xpPerLevel * o.companionLevel) { o.xp -= cfg.xpPerLevel * o.companionLevel; ++o.companionLevel; up = true; }
             CharacterDatabase.Execute("UPDATE mod_temucraft_follower SET companion_level = {}, companion_xp = {} WHERE owner = {} AND id = {}", o.companionLevel, o.xp, player->GetGUID().GetCounter(), o.follower);

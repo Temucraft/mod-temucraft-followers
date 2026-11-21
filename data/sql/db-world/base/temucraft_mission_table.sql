@@ -1,4 +1,6 @@
 -- mod-temucraft-mission-table: the mission table, follower and mission templates, and the module's texts
+SET @MissionTable := 608804;
+SET @MissionTableText := 608804;
 CREATE TABLE IF NOT EXISTS `mod_temucraft_follower_template` (
   `id` INT UNSIGNED NOT NULL,
   `creature_entry` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'creature used when the follower is out as a companion',
@@ -76,18 +78,18 @@ INSERT INTO `mod_temucraft_mission_template` (`id`, `name`, `type`, `level`, `it
 (21, 'Fortress of Bone', 0, 18, 190, 28800, 3, '5,3,4', 100000, 1500, 400000, 49426, 4, 49426, 6, 50),
 (22, 'Rare: The Lichs Phylactery', 3, 20, 200, 43200, 3, '7,4,8', 150000, 3000, 600000, 49426, 6, 49426, 10, 10);
 
-DELETE FROM `creature_template` WHERE `entry` = 608804;
+DELETE FROM `creature_template` WHERE `entry` = @MissionTable;
 INSERT INTO `creature_template` (`entry`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`,
   `speed_walk`, `speed_run`, `rank`, `unit_class`, `unit_flags`, `type`, `type_flags`, `AIName`, `MovementType`, `HealthModifier`, `RegenHealth`,
   `flags_extra`, `ScriptName`) VALUES
-(608804, 'Commander Halvar Greystone', 'Mission Table', '', 0, 80, 80, 2, 35, 1, 1, 1.14286, 0, 1, 768, 7, 0, '', 0, 1, 1, 2, 'npc_temucraft_mission_table');
-DELETE FROM `creature_template_model` WHERE `CreatureID` = 608804;
+(@MissionTable, 'Commander Halvar Greystone', 'Mission Table', '', 0, 80, 80, 2, 35, 1, 1, 1.14286, 0, 1, 768, 7, 0, '', 0, 1, 1, 2, 'npc_temucraft_mission_table');
+DELETE FROM `creature_template_model` WHERE `CreatureID` = @MissionTable;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
-SELECT 608804, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 28693 AND `Idx` = 0;
+SELECT @MissionTable, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 28693 AND `Idx` = 0;
 
-DELETE FROM `npc_text` WHERE `ID` = 608804;
+DELETE FROM `npc_text` WHERE `ID` = @MissionTableText;
 INSERT INTO `npc_text` (`ID`, `text0_0`, `text0_1`, `Probability0`) VALUES
-(608804, 'Maps, reports and a hundred small wars that need fighting. Pick a task and the right people for it; I will make sure they come back - most of the time.', '', 1);
+(@MissionTableText, 'Maps, reports and a hundred small wars that need fighting. Pick a task and the right people for it; I will make sure they come back - most of the time.', '', 1);
 
 DELETE FROM `module_string` WHERE `module` = 'mod-temucraft-mission-table';
 INSERT INTO `module_string` (`module`, `id`, `string`) VALUES

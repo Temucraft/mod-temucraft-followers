@@ -62,8 +62,6 @@ using namespace TemucraftMission;
 namespace
 {
     constexpr char const* MODULE = "mod-temucraft-mission-table";
-    constexpr uint32 NPC_TABLE = 608804;
-    constexpr uint32 TEXT_TABLE = 608804;
 
     enum ActivityMask : uint32
     {
@@ -156,6 +154,11 @@ namespace
         bool mailRewards = false;
         bool addonAnywhere = false, webOrders = true;
         float addonRange = 15.0f;
+        uint32 table = 608804, tableText = 608804;
+        uint32 baseItemLevel = 100, itemLevelPerQuality = 10, itemLevelPerLevel = 5;
+        uint32 offerLevelsAbove = 2;
+        uint32 failXpDivisor = 4;
+        uint32 patrolXpMultiplier = 2, treasureGoldMultiplier = 2, logisticsGoodsMultiplier = 2;
     } cfg;
 
     std::unordered_map<uint32, FollowerTemplate> followerTemplates;
@@ -213,6 +216,16 @@ namespace
         cfg.addonAnywhere = sConfigMgr->GetOption<bool>("Temucraft.MissionTable.Addon.Anywhere", false);
         cfg.webOrders = sConfigMgr->GetOption<bool>("Temucraft.MissionTable.WebOrders", true);
         cfg.addonRange = sConfigMgr->GetOption<float>("Temucraft.MissionTable.Addon.Range", 15.0f);
+        cfg.table = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.Creature", 608804);
+        cfg.tableText = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.Text", 608804);
+        cfg.baseItemLevel = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.Follower.BaseItemLevel", 100);
+        cfg.itemLevelPerQuality = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.Follower.ItemLevelPerQuality", 10);
+        cfg.itemLevelPerLevel = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.Follower.ItemLevelPerLevel", 5);
+        cfg.offerLevelsAbove = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.OfferLevelsAbove", 2);
+        cfg.failXpDivisor = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.FailXpDivisor", 4);
+        cfg.patrolXpMultiplier = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.PatrolXpMultiplier", 2);
+        cfg.treasureGoldMultiplier = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.TreasureGoldMultiplier", 2);
+        cfg.logisticsGoodsMultiplier = sConfigMgr->GetOption<uint32>("Temucraft.MissionTable.LogisticsGoodsMultiplier", 2);
     }
 
     void LoadTemplates()
@@ -351,7 +364,7 @@ namespace
         PlayerData& d = Data(player);
         if (HasTemplate(d, tmplId) || d.followers.size() >= cfg.maxFollowers) return false;
         Follower f; f.id = d.nextFollower++; f.tmpl = tmplId; f.level = 1; f.quality = it->second.quality; f.mask = it->second.mask;
-        f.itemLevel = 100 + 10 * f.quality;
+        f.itemLevel = cfg.baseItemLevel + cfg.itemLevelPerQuality * f.quality;
         d.followers[f.id] = f; SaveFollower(player, f);
         if (announce)
             ChatHandler(player->GetSession()).PSendSysMessage(Text(player, S_NEW_FOLLOWER, "|cff66ccffMission table:|r {} joined you as a follower."), it->second.name);
@@ -392,7 +405,7 @@ namespace
             std::vector<MissionTemplate const*> pool; uint32 total = 0;
             for (auto const& [id, t] : missionTemplates)
             {
-                if (have.count(id) || t.level > top + 2 || !t.weight) continue;
+                if (have.count(id) || t.level > top + cfg.offerLevelsAbove || !t.weight) continue;
                 if (t.requiredTrait && !owned.count(t.requiredTrait)) continue;
                 if (auto cd = d.cooldowns.find(id); cd != d.cooldowns.end() && cd->second > now) continue;
                 pool.push_back(&t); total += t.weight;
@@ -498,16 +511,16 @@ namespace
             bool success = roll <= std::min<uint32>(m.chance, 100);
             bool bonus = success && m.chance > 100 && std::uniform_int_distribution<uint32>(1, 100)(rng) <= m.chance - 100;
             h.PSendSysMessage(Text(player, success ? S_SUCCESS : S_FAILED, success ? "|cff66ccffMission complete:|r {} succeeded." : "|cff66ccffMission complete:|r {} failed."), t.name);
-            uint32 xp = success ? t.xp : t.xp / 4;
+            uint32 xp = success ? t.xp : t.xp / std::max<uint32>(1, cfg.failXpDivisor);
             if (double pct = EffectAmount(d, m.followers, EFF_XP)) xp = uint32(xp * (100.0 + pct) / 100.0);
-            if (t.type == M_PATROL || t.type == M_TRAINING) xp *= 2;
+            if (t.type == M_PATROL || t.type == M_TRAINING) xp *= cfg.patrolXpMultiplier;
             if (success && t.type != M_TRAINING)   // training missions give follower experience only
             {
                 uint32 gold = t.gold;
-                if (t.type == M_TREASURE) gold *= 2;
+                if (t.type == M_TREASURE) gold *= cfg.treasureGoldMultiplier;
                 if (double pct = EffectAmount(d, m.followers, EFF_GOLD)) gold = uint32(gold * (100.0 + pct) / 100.0);
                 uint32 itemCount = t.itemCount, bonusCount = t.bonusCount;
-                if (t.type == M_LOGISTICS) { itemCount *= 2; bonusCount *= 2; }   // logistics: twice the goods
+                if (t.type == M_LOGISTICS) { itemCount *= cfg.logisticsGoodsMultiplier; bonusCount *= cfg.logisticsGoodsMultiplier; }   // logistics: more goods
                 if (gold) { player->ModifyMoney(gold); h.PSendSysMessage(Text(player, S_REWARD_GOLD, "  Reward: {} gold."), gold / 10000); }
                 if (t.item) { GiveItem(player, t.item, itemCount); h.PSendSysMessage(Text(player, S_REWARD_ITEM, "  Reward: {} x{}."), sObjectMgr->GetItemTemplate(t.item) ? sObjectMgr->GetItemTemplate(t.item)->Name1 : "?", itemCount); }
                 if (bonus && t.bonusItem)
@@ -534,7 +547,7 @@ namespace
                     f.xp += xp;
                     while (f.level < cfg.maxLevel && f.xp >= cfg.xpPerLevel * f.level)
                     {
-                        f.xp -= cfg.xpPerLevel * f.level; ++f.level; f.itemLevel += 5;
+                        f.xp -= cfg.xpPerLevel * f.level; ++f.level; f.itemLevel += cfg.itemLevelPerLevel;
                         h.PSendSysMessage(Text(player, S_LEVEL_UP, "  {} reached level {}."), followerTemplates.count(f.tmpl) ? followerTemplates[f.tmpl].name : "?", f.level);
                     }
                 }
@@ -588,7 +601,7 @@ namespace
         AddGossipItemFor(player, GOSSIP_ICON_TRAINER, Acore::StringFormat(Text(player, S_MAIN_FOLLOWERS, "Followers ({})"), d.followers.size()), GOSSIP_SENDER_MAIN, A_FOLLOWERS);
         if (d.addon)
             AddGossipItemFor(player, GOSSIP_ICON_INTERACT_1, Text(player, S_WINDOW, "Open the mission table window"), GOSSIP_SENDER_MAIN, A_WINDOW);
-        SendGossipMenuFor(player, TEXT_TABLE, table->GetGUID());
+        SendGossipMenuFor(player, cfg.tableText, table->GetGUID());
     }
 
     void ShowOffers(Player* player, Creature* table)
@@ -608,7 +621,7 @@ namespace
         }
         if (!any) AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_NONE_OFFERED, "No missions right now. Check back later."), GOSSIP_SENDER_MAIN, A_MAIN);
         AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_BACK, "Back"), GOSSIP_SENDER_MAIN, A_MAIN);
-        SendGossipMenuFor(player, TEXT_TABLE, table->GetGUID());
+        SendGossipMenuFor(player, cfg.tableText, table->GetGUID());
     }
 
     void ShowRunning(Player* player, Creature* table)
@@ -627,7 +640,7 @@ namespace
         }
         if (!any) AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_NONE_RUNNING, "No missions in progress."), GOSSIP_SENDER_MAIN, A_MAIN);
         AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_BACK, "Back"), GOSSIP_SENDER_MAIN, A_MAIN);
-        SendGossipMenuFor(player, TEXT_TABLE, table->GetGUID());
+        SendGossipMenuFor(player, cfg.tableText, table->GetGUID());
     }
 
     void ShowFollowers(Player* player, Creature* table)
@@ -638,7 +651,7 @@ namespace
         for (auto const& [id, f] : d.followers)
             AddGossipItemFor(player, GOSSIP_ICON_TRAINER, FollowerLine(player, f), GOSSIP_SENDER_MAIN, A_FOLLOWERS);
         AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_BACK, "Back"), GOSSIP_SENDER_MAIN, A_MAIN);
-        SendGossipMenuFor(player, TEXT_TABLE, table->GetGUID());
+        SendGossipMenuFor(player, cfg.tableText, table->GetGUID());
     }
 
     void ShowMission(Player* player, Creature* table)
@@ -704,7 +717,7 @@ namespace
             AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_CLEAR, "Choose again"), GOSSIP_SENDER_MAIN, A_CLEAR);
         }
         AddGossipItemFor(player, GOSSIP_ICON_CHAT, Text(player, S_BACK, "Back"), GOSSIP_SENDER_MAIN, A_OFFERS);
-        SendGossipMenuFor(player, TEXT_TABLE, table->GetGUID());
+        SendGossipMenuFor(player, cfg.tableText, table->GetGUID());
     }
 
     // start d.viewing with d.picked; false (and a message) if it can't
@@ -771,7 +784,7 @@ namespace
 
     bool NearTable(Player* player)
     {
-        return cfg.addonAnywhere || player->FindNearestCreature(NPC_TABLE, cfg.addonRange);
+        return cfg.addonAnywhere || player->FindNearestCreature(cfg.table, cfg.addonRange);
     }
 
     void SendList(Player* player)

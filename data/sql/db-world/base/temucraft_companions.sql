@@ -1,19 +1,20 @@
 -- mod-temucraft-companions: the default companion bodies (used when a follower has no creature_entry of its own)
 -- and the module's texts. Bodies: tank looks like a Stormwind guard, damage like an Orgrimmar grunt.
-DELETE FROM `creature_template` WHERE `entry` IN (608810, 608811, 608812);
+SET @CompanionCreature := 608810;
+DELETE FROM `creature_template` WHERE `entry` IN (@CompanionCreature, @CompanionCreature+1, @CompanionCreature+2);
 INSERT INTO `creature_template` (`entry`, `name`, `subname`, `IconName`, `gossip_menu_id`, `minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`,
   `speed_walk`, `speed_run`, `rank`, `unit_class`, `unit_flags`, `type`, `type_flags`, `AIName`, `MovementType`, `HealthModifier`, `RegenHealth`,
   `flags_extra`, `ScriptName`) VALUES
-(608810, 'Companion', 'Tank', '', 0, 80, 80, 2, 35, 0, 1, 1.14286, 0, 1, 0, 7, 0, '', 0, 1, 1, 0, 'npc_temucraft_companion'),
-(608811, 'Companion', 'Healer', '', 0, 80, 80, 2, 35, 0, 1, 1.14286, 0, 2, 0, 7, 0, '', 0, 1, 1, 0, 'npc_temucraft_companion'),
-(608812, 'Companion', 'Damage', '', 0, 80, 80, 2, 35, 0, 1, 1.14286, 0, 1, 0, 7, 0, '', 0, 1, 1, 0, 'npc_temucraft_companion');
-DELETE FROM `creature_template_model` WHERE `CreatureID` IN (608810, 608811, 608812);
+(@CompanionCreature, 'Companion', 'Tank', '', 0, 80, 80, 2, 35, 0, 1, 1.14286, 0, 1, 0, 7, 0, '', 0, 1, 1, 0, 'npc_temucraft_companion'),
+(@CompanionCreature+1, 'Companion', 'Healer', '', 0, 80, 80, 2, 35, 0, 1, 1.14286, 0, 2, 0, 7, 0, '', 0, 1, 1, 0, 'npc_temucraft_companion'),
+(@CompanionCreature+2, 'Companion', 'Damage', '', 0, 80, 80, 2, 35, 0, 1, 1.14286, 0, 1, 0, 7, 0, '', 0, 1, 1, 0, 'npc_temucraft_companion');
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (@CompanionCreature, @CompanionCreature+1, @CompanionCreature+2);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
-SELECT 608810, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 68 AND `Idx` = 0;
+SELECT @CompanionCreature, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 68 AND `Idx` = 0;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
-SELECT 608811, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 28693 AND `Idx` = 0;
+SELECT @CompanionCreature+1, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 28693 AND `Idx` = 0;
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
-SELECT 608812, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 3296 AND `Idx` = 0;
+SELECT @CompanionCreature+2, 0, `CreatureDisplayID`, 1, 1, 0 FROM `creature_template_model` WHERE `CreatureID` = 3296 AND `Idx` = 0;
 
 DELETE FROM `module_string` WHERE `module` = 'mod-temucraft-companions';
 INSERT INTO `module_string` (`module`, `id`, `string`) VALUES

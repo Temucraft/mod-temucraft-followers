@@ -163,3 +163,171 @@ Temucraft.Companions.ExpeditionPhase = 2
 
 Temucraft.Companions.FollowerDungeons = 1
 Temucraft.Companions.FollowerDungeons.PartySize = 5
+
+#
+#    Temucraft.MissionTable.Creature
+#        Description: Creature of the mission table (the addon window opens near it). Must match data/sql.
+#        Default:     608804
+
+Temucraft.MissionTable.Creature = 608804
+
+#
+#    Temucraft.MissionTable.Text
+#        Description: npc_text of the mission table's menus. Must match data/sql.
+#        Default:     608804
+
+Temucraft.MissionTable.Text = 608804
+
+#
+#    Temucraft.MissionTable.Follower.BaseItemLevel
+#        Description: Item level of a new follower, before its quality bonus.
+#        Default:     100
+
+Temucraft.MissionTable.Follower.BaseItemLevel = 100
+
+#
+#    Temucraft.MissionTable.Follower.ItemLevelPerQuality
+#        Description: Item levels a new follower gets per quality step (green 2, blue 3, purple 4).
+#        Default:     10
+
+Temucraft.MissionTable.Follower.ItemLevelPerQuality = 10
+
+#
+#    Temucraft.MissionTable.Follower.ItemLevelPerLevel
+#        Description: Item levels a follower gains each level.
+#        Default:     5
+
+Temucraft.MissionTable.Follower.ItemLevelPerLevel = 5
+
+#
+#    Temucraft.MissionTable.OfferLevelsAbove
+#        Description: Missions are offered up to this many levels above the player's best follower.
+#        Default:     2
+
+Temucraft.MissionTable.OfferLevelsAbove = 2
+
+#
+#    Temucraft.MissionTable.FailXpDivisor
+#        Description: A failed mission gives its follower experience divided by this.
+#        Default:     4
+
+Temucraft.MissionTable.FailXpDivisor = 4
+
+#
+#    Temucraft.MissionTable.PatrolXpMultiplier
+#        Description: Follower experience multiplier for patrol and training missions.
+#        Default:     2
+
+Temucraft.MissionTable.PatrolXpMultiplier = 2
+
+#
+#    Temucraft.MissionTable.TreasureGoldMultiplier
+#        Description: Gold multiplier for treasure missions.
+#        Default:     2
+
+Temucraft.MissionTable.TreasureGoldMultiplier = 2
+
+#
+#    Temucraft.MissionTable.LogisticsGoodsMultiplier
+#        Description: Item reward multiplier for logistics missions.
+#        Default:     2
+
+Temucraft.MissionTable.LogisticsGoodsMultiplier = 2
+
+#
+#    Temucraft.Companions.TankCreature
+#        Description: Creature used for a tank companion. Must match data/sql.
+#        Default:     608810
+
+Temucraft.Companions.TankCreature = 608810
+
+#
+#    Temucraft.Companions.HealerCreature
+#        Description: Creature used for a healer companion. Must match data/sql.
+#        Default:     608811
+
+Temucraft.Companions.HealerCreature = 608811
+
+#
+#    Temucraft.Companions.DamageCreature
+#        Description: Creature used for a damage companion. Must match data/sql.
+#        Default:     608812
+
+Temucraft.Companions.DamageCreature = 608812
+
+#
+#    Temucraft.Companions.Healer.HealBelow
+#        Description: A healer companion heals someone below this health percent.
+#        Default:     85
+
+Temucraft.Companions.Healer.HealBelow = 85
+
+#
+#    Temucraft.Companions.Healer.FlashHealBelow
+#        Description: Below this health percent it casts Flash Heal instead of Renew.
+#        Default:     50
+
+Temucraft.Companions.Healer.FlashHealBelow = 50
+
+#
+#    Temucraft.Companions.Healer.Range
+#        Description: Yards a healer companion heals at.
+#        Default:     40
+
+Temucraft.Companions.Healer.Range = 40
+
+#
+#    Temucraft.Companions.Healer.Interval
+#        Description: Milliseconds between a healer companion's heals.
+#        Default:     2500
+
+Temucraft.Companions.Healer.Interval = 2500
+
+#
+#    Temucraft.Companions.Tank.TauntRange
+#        Description: Yards a tank companion taunts at.
+#        Default:     30
+
+Temucraft.Companions.Tank.TauntRange = 30
+
+#
+#    Temucraft.Companions.Tank.TauntInterval
+#        Description: Milliseconds between a tank companion's taunts.
+#        Default:     2000
+
+Temucraft.Companions.Tank.TauntInterval = 2000
+
+#
+#    Temucraft.Companions.LeashRange
+#        Description: A companion further than this many yards from its owner teleports back.
+#        Default:     70
+
+Temucraft.Companions.LeashRange = 70
+
+#
+#    Temucraft.Companions.Xp.Boss
+#        Description: Companion experience for a boss kill.
+#        Default:     100
+
+Temucraft.Companions.Xp.Boss = 100
+
+#
+#    Temucraft.Companions.Xp.Elite
+#        Description: Companion experience for an elite kill.
+#        Default:     20
+
+Temucraft.Companions.Xp.Elite = 20
+
+#
+#    Temucraft.Companions.Xp.Normal
+#        Description: Companion experience for any other kill.
+#        Default:     5
+
+Temucraft.Companions.Xp.Normal = 5
+
+#
+#    Temucraft.Companions.Xp.LevelGap
+#        Description: Kills more than this many levels below the player give companions no experience.
+#        Default:     10
+
+Temucraft.Companions.Xp.LevelGap = 10
