@@ -23,6 +23,7 @@
  *
  * Text comes from module_string (module "mod-temucraft-mission-table"), with English built in as a fallback.
  */
+#include "TemucraftLocked.h"
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "CommandScript.h"
@@ -163,7 +164,7 @@ namespace
 
     std::unordered_map<uint32, FollowerTemplate> followerTemplates;
     std::unordered_map<uint32, MissionTemplate> missionTemplates;
-    std::unordered_map<uint32, PlayerData> players;   // by player guid counter
+    Temucraft::LockedMap<uint32, PlayerData> players;   // by player guid counter
     std::mt19937 rng{ std::random_device{}() };
 
     template<typename T>

@@ -25,6 +25,7 @@
  * Commands: .temucraft companion list | summon <follower #> | dismiss | role <tank|healer|damage> | party [dismiss]
  * Text comes from module_string (module "mod-temucraft-companions"), with English built in as a fallback.
  */
+#include "TemucraftLocked.h"
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "CommandScript.h"
@@ -89,9 +90,9 @@ namespace
     }
     std::unordered_map<uint32, Template> templates;
     struct Out { ObjectGuid creature; uint32 follower = 0, tmpl = 0, mask = 0, companionLevel = 1, xp = 0; uint8 role = ROLE_DAMAGE, quality = 2; uint32 itemLevel = 100; };
-    std::unordered_map<uint32, Out> active;   // by player guid counter
-    std::unordered_map<uint32, std::vector<Out>> party;   // follower-dungeon followers, by player guid counter
-    std::unordered_map<uint32, uint32> partyMap;          // the dungeon map they were called in
+    Temucraft::LockedMap<uint32, Out> active;   // by player guid counter
+    Temucraft::LockedMap<uint32, std::vector<Out>> party;   // follower-dungeon followers, by player guid counter
+    Temucraft::LockedMap<uint32, uint32> partyMap;          // the dungeon map they were called in
 
     template<typename T>
     char const* Text(T who, uint32 id, char const* fallback) { return TemucraftModuleText(MODULE, who, id, fallback); }
