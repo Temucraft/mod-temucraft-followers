@@ -1012,6 +1012,7 @@ namespace
             CharacterDatabase.Execute("DELETE FROM mod_temucraft_follower WHERE owner = {}", guid.GetCounter());
             CharacterDatabase.Execute("DELETE FROM mod_temucraft_mission WHERE owner = {}", guid.GetCounter());
             CharacterDatabase.Execute("DELETE FROM mod_temucraft_mission_cooldown WHERE owner = {}", guid.GetCounter());
+            CharacterDatabase.Execute("DELETE FROM mod_temucraft_web_order WHERE owner = {}", guid.GetCounter());
         }
         void OnPlayerCompleteQuest(Player* player, Quest const* quest) override
         {
