@@ -197,6 +197,11 @@ characters, otherwise at their next login (`Temucraft.MissionTable.WebOrders`).
 | characters | `mod_temucraft_follower`, `mod_temucraft_mission`, `mod_temucraft_web_order` | new: each character's followers and missions (the follower row also holds the `companion_*` columns used by the companions) |
 | characters | `mod_temucraft_mission_cooldown` | new (part 2): when a mission with a cooldown may be offered again to a character |
 
+Deleting a character deletes its `mod_temucraft_follower`, `mod_temucraft_mission`, `mod_temucraft_mission_cooldown`
+and `mod_temucraft_web_order` rows (`OnPlayerDelete`; the core also runs this hook for a `CharDelete.Method = 1`
+unlink). `data/sql/db-characters/base/mod_temucraft_followers_character_cleanup.sql` removes `mod_temucraft_web_order`
+rows of characters deleted before; it is safe to run again.
+
 ### Texts and translations
 
 The player-facing texts are in the `module_string` table under the module name `mod-temucraft-mission-table`.
